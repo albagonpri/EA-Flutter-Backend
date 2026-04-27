@@ -19,4 +19,20 @@ const readByOrganizacion = async (req: Request, res: Response, next: NextFunctio
     }
 };
 
-export default { createByOrganizacion, readByOrganizacion };
+const updateEstado = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const { estado } = req.body;
+
+        if (!['todo', 'in_progress', 'done'].includes(estado)) {
+            return res.status(400).json({ message: 'Estado inválido' });
+        }
+
+        const tarea = await TareaService.updateEstadoTarea(req.params.tareaId, estado);
+
+        return tarea ? res.status(200).json(tarea) : res.status(404).json({ message: 'Tarea no encontrada' });
+    } catch (error) {
+        return res.status(500).json({ error });
+    }
+};
+
+export default { createByOrganizacion, readByOrganizacion, updateEstado };
