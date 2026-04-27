@@ -1,6 +1,6 @@
 import mongoose, { Document, Schema, Types } from 'mongoose';
 
-export type EstadoTarea = 'To do' | 'In progress' | 'Done';
+export type EstadoTarea = 'todo' | 'in_progress' | 'done';
 
 export interface ITarea {
     titulo: string;
@@ -21,8 +21,8 @@ const TareaSchema: Schema = new Schema(
 
         estado: {
             type: String,
-            enum: ['To do', 'In progress', 'Done'],
-            default: 'To do',
+            enum: ['todo', 'in_progress', 'done'],
+            default: 'todo',
             required: true
         },
 

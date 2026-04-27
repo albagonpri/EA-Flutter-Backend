@@ -29,7 +29,7 @@ const createTareaByOrganizacion = async (
         titulo: data.titulo,
         fechaInicio: data.fechaInicio,
         fechaFin: data.fechaFin,
-        estado: data.estado || 'To do',
+        estado: data.estado || 'todo',
         usuarios: data.usuarios || [],
         organizacionId
     });
@@ -50,7 +50,23 @@ const getTareasByOrganizacion = async (
     });
 };
 
+const updateEstadoTarea = async (
+    tareaId: string,
+    estado: string
+): Promise<ITareaModel | null> => {
+    if (!mongoose.Types.ObjectId.isValid(tareaId)) {
+        return null;
+    }
+
+    return await Tarea.findByIdAndUpdate(
+        tareaId,
+        { estado },
+        { new: true }
+    );
+};
+
 export default {
     createTareaByOrganizacion,
-    getTareasByOrganizacion
+    getTareasByOrganizacion,
+    updateEstadoTarea
 };
