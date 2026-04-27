@@ -3,6 +3,7 @@ import { config } from '../config/config';
 import Logging from '../library/Logging';
 import Organizacion from '../models/Organizacion';
 import Usuario from '../models/Usuario';
+import Tarea from '../models/Tarea';
 
 export async function setupDatabase(): Promise<void> {
     try {
@@ -68,7 +69,27 @@ export async function seedingDatabase(): Promise<void> {
         await Organizacion.findByIdAndUpdate(createdOrganizations[0]._id, { usuarios: techNovaUsers });
         await Organizacion.findByIdAndUpdate(createdOrganizations[1]._id, { usuarios: greenFoodsUsers });
 
-        Logging.info(`Database ready: ${createdOrganizations.length} organizations and ${createdUsers.length} users created.`);
+        // Seed tasks
+        await Tarea.insertMany([
+            {
+                titulo: 'Revisar logs',
+                fechaInicio: new Date(),
+                fechaFin: new Date(Date.now() + 86400000),
+                organizacionId: createdOrganizations[0]._id,
+                usuarios: [techNovaUsers[0]],
+                estado: 'todo'
+            },
+            {
+                titulo: 'Planificar sprint',
+                fechaInicio: new Date(),
+                fechaFin: new Date(Date.now() + 172800000),
+                organizacionId: createdOrganizations[0]._id,
+                usuarios: [techNovaUsers[1]],
+                estado: 'in_progress'
+            }
+        ]);
+
+        Logging.info(`Database ready: ${createdOrganizations.length} organizations, ${createdUsers.length} users and 2 tasks created.`);
     } catch (error) {
         Logging.error(error);
         throw error;

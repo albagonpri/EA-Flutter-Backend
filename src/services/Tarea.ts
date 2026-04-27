@@ -1,11 +1,12 @@
 import mongoose from 'mongoose';
-import Tarea, { ITareaModel } from '../models/Tarea';
+import Tarea, { ITareaModel, EstadoTarea } from '../models/Tarea';
 import Organizacion from '../models/Organizacion';
 
 interface ICreateTareaInput {
     titulo: string;
     fechaInicio: Date;
     fechaFin: Date;
+    estado?: EstadoTarea;
     usuarios?: (mongoose.Types.ObjectId | string)[];
 }
 
@@ -18,6 +19,7 @@ const createTareaByOrganizacion = async (
     }
 
     const organizacion = await Organizacion.findById(organizacionId);
+
     if (!organizacion) {
         return null;
     }
@@ -27,6 +29,7 @@ const createTareaByOrganizacion = async (
         titulo: data.titulo,
         fechaInicio: data.fechaInicio,
         fechaFin: data.fechaFin,
+        estado: data.estado || 'To do',
         usuarios: data.usuarios || [],
         organizacionId
     });
@@ -34,12 +37,20 @@ const createTareaByOrganizacion = async (
     return await tarea.save();
 };
 
-const getTareasByOrganizacion = async (organizacionId: string): Promise<ITareaModel[]> => {
+const getTareasByOrganizacion = async (
+    organizacionId: string
+): Promise<ITareaModel[]> => {
     if (!mongoose.Types.ObjectId.isValid(organizacionId)) {
         return [];
     }
 
-    return await Tarea.find({ organizacionId }).populate({ path: 'usuarios', select: 'name' });
+    return await Tarea.find({ organizacionId }).populate({
+        path: 'usuarios',
+        select: 'name'
+    });
 };
 
-export default { createTareaByOrganizacion, getTareasByOrganizacion };
+export default {
+    createTareaByOrganizacion,
+    getTareasByOrganizacion
+};
